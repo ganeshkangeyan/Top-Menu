@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+reports/
+.pytest_cache/
+ci_all.txt
+test-results/
+local_settings.env
+*.pdf

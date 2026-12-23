@@ -1,0 +1,93 @@
+"""Share in a Blocks project. TM-19..TM-24, TM-43, TM-44.
+Share only downloads a PDF -- it sends nothing."""
+import datetime
+
+import pytest
+from playwright.sync_api import expect
+
+from pages.pdf import pdf_image_count, pdf_text
+
+pytestmark = [pytest.mark.blocks, pytest.mark.share]
+
+NAME, ASSIGNMENT, NOTES = "Test Student", "Toolbar check", "Checking the share PDF"
+
+
+def test_tm19_share_dialog(app):
+    """TM-19: Name, Assignment and Notes, all empty; Cancel and Download on."""
+    app.toolbar.click("Share")
+    expect(app.share.title).to_have_text("Share Project")
+    expect(app.share.root.locator(".input_label")).to_have_text(["Name", "Assignment", "Notes"])
+    for field in (app.share.name, app.share.assignment, app.share.notes):
+        expect(field).to_have_value("")
+    buttons = app.share.root.locator(".controls button")
+    expect(buttons).to_have_text(["Cancel", "Download"])
+    assert all("active" in c.split() for c in buttons.evaluate_all("b => b.map(x => x.className)"))
+
+
+def test_tm20_cancel(app):
+    """TM-20: Cancel closes the dialog, and nothing is downloaded."""
+    downloads = []
+    app.page.on("download", downloads.append)
+    before = app.blocks()
+    app.toolbar.click("Share")
+    app.share.fill(NAME, ASSIGNMENT, NOTES)
+    app.share.cancel()
+    app.page.wait_for_timeout(1500)
+    assert not downloads
+    assert app.blocks() == before
+
+
+def test_tm21_click_outside_closes(app):
+    """TM-21: clicking outside the dialog closes it."""
+    app.toolbar.click("Share")
+    expect(app.share.root).to_be_visible()
+    app.page.mouse.click(300, 800)
+    expect(app.share.root).to_be_hidden(timeout=5000)
+
+
+def test_tm22_tm23_download_and_continue(app, tmp_path):
+    """TM-22: fill in and Download -> a PDF named after the fields.
+    TM-23: "Success!" appears; Continue closes it."""
+    app.toolbar.click("Share")
+    app.share.fill(NAME, ASSIGNMENT, NOTES)
+    pdf = app.share.download()
+    assert pdf.suggested_filename == f"{NAME} - {ASSIGNMENT}.pdf"
+    expect(app.share.success).to_contain_text("Success!")
+    app.share.finish()
+    app.expect_nothing_open()
+
+
+def test_tm24_pdf_contents(app, tmp_path):
+    """TM-24: the PDF has every field, the project's name and type, today's
+    date, and pictures of the blocks."""
+    app.drag_block_in()
+    app.toolbar.click("Share")
+    app.share.fill(NAME, ASSIGNMENT, NOTES)
+    app.share.download().save_as(tmp_path / "share.pdf")
+    text = pdf_text(tmp_path / "share.pdf")
+    today = datetime.date.today()
+    for line in (f"Student Name: {NAME}", f"Assignment: {ASSIGNMENT}", f"Notes: {NOTES}",
+                 f"Project Name: {app.project_name()}", "Project Type: Blocks",
+                 f"Date: {today:%a %b %d %Y}"):
+        assert line in text, f"{line!r} isn't in the PDF:\n{text}"
+    assert pdf_image_count(tmp_path / "share.pdf") > 0, "No picture of the blocks in the PDF"
+
+
+def test_tm43_share_with_empty_fields(app, tmp_path):
+    """TM-43: leave every field empty -> a PDF is still downloaded."""
+    app.toolbar.click("Share")
+    app.share.download().save_as(tmp_path / "share.pdf")
+    expect(app.share.success).to_be_visible()
+    assert "Project Type: Blocks" in pdf_text(tmp_path / "share.pdf")
+
+
+@pytest.mark.localization
+@pytest.mark.parametrize("code, name", [("ar", "طالب"), ("ja", "学生")])
+def test_tm44_pdf_in_other_alphabets(app, tmp_path, code, name):
+    """TM-44: Arabic / Japanese text typed into Share is readable in the PDF."""
+    app.set_language(code)
+    app.toolbar.click("Share")
+    app.share.fill(name, name, name)
+    app.share.download().save_as(tmp_path / "share.pdf")
+    text = pdf_text(tmp_path / "share.pdf")
+    assert name in text or name[::-1] in text, f"{name!r} can't be read in the PDF:\n{text}"
