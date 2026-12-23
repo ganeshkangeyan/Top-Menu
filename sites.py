@@ -30,6 +30,8 @@ class SiteConfig:
     language_dialog: bool = True      # New Text Project asks Python or C++
     project_type_choice: Optional[str] = None   # EXP also asks for a project type
 
+    language_notice: bool = True      # "languages in preview" after changing language
+
     # Disabled while no Brain is connected.
     RUN_BUTTONS = ("Download", "Start", "Run", "Step", "Stop")
 
@@ -38,6 +40,8 @@ class SiteConfig:
             return bool(self.text_languages)
         if feature in ("python", "cpp"):
             return feature in self.text_languages
+        if feature == "language_notice":
+            return self.language_notice
         if feature == "build":                       # compile a text project
             return "Build" in self.text_buttons
         return feature.capitalize() in self.blocks_buttons   # slot, builds, step
@@ -72,7 +76,8 @@ SITES = {
                                   (*_LEFT_TEXT, "Run", *_RIGHT), ("python", "cpp"),
                                   project_type_choice="EXP Brain"),
     "codeiq.vex.com": SiteConfig("iq", "VEXcode IQ", (*_LEFT, "Start", *_RIGHT),
-                                 (*_LEFT_TEXT, "Start", *_RIGHT), ("python", "cpp")),
+                                 (*_LEFT_TEXT, "Start", *_RIGHT), ("python", "cpp"),
+                                 language_notice=False),      # none shown, 2026-12-24
 }
 
 

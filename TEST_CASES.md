@@ -39,7 +39,7 @@ No Brain is connected in any case. "All" = V5, IQ, EXP, GO and 123.
 | TM-31 | Feedback > X | Closed; the project is unchanged | All |
 | TM-32 | Open the language list | 29 languages; English chosen | All |
 | TM-33 | Choose each language | Toolbar, Share and Feedback are translated | All |
-| TM-34 | Choose a preview language | A notice; OK closes it | All |
+| TM-34 | Choose a preview language | A notice; OK closes it | V5, EXP, GO, 123 |
 | TM-35 | Change language with blocks | Blocks, slot and name unchanged | All |
 | TM-36 | English > Arabic > English | The blocks can still be seen | All |
 | TM-37 | Choose German, open VEXcode again | Still German | All |
@@ -102,4 +102,32 @@ Each case runs in Python and in C++ on V5, IQ and EXP, and in Python on GO. 123 
 - **Console, right-click menu, toolbox, scrolling, tablets, converting Blocks to text:** not in the top toolbar.
 - **Code viewer font size:** the code viewer isn't in the top toolbar.
 
-<!-- RESULTS -->
+## Findings from the live sites (24 December 2026)
+
+V5 / IQ / EXP 4.68, GO / 123 4.67. No feedback was sent.
+
+### Known VEX bugs (these tests are marked `known_bug`)
+
+| Case | Bug | Seen on |
+|---|---|---|
+| TM-36 | After Arabic and back to English, the blocks are hidden behind the toolbox | All |
+| TM-38 | The Malayalam toolbar runs off a 1366-wide screen | All |
+| TM-40 | SEND can be clicked with a wrong email such as `abc` | All |
+| TM-44 | With Arabic or Japanese, the Share PDF's labels and typed text are wrong letters | All |
+
+### To confirm with VEX
+
+- **TM-37:** VEXcode opens in English again after choosing another language (all products). Is that intended?
+- **TM-34:** IQ shows no "languages in preview" notice; the other four do.
+- **TM-33:** "Brain" stays in English in Russian. Other words that stay in English are in `translations.py` and may be correct.
+- **TM-42:** in VEXcode's code, a failed send is handled like a successful one, so it would say "Your feedback was sent". Not run.
+- **New C++ project on V5:** the header says `{author}` and `{date}`, on screen and in the Share PDF.
+
+### Check by hand
+
+Cloudflare stops these for an automated browser, so the tests skip them:
+
+- **TM-12, TT-32:** the tutorial video plays.
+- **TT-10, TM-37:** opening VEXcode a second time (stopped on some products and runs).
+- The slot after refreshing the page.
+

@@ -51,6 +51,7 @@ def test_tt04_undo_redo_keys(text_app, note):
     text_app.editor.expect_last_line(note[1], "Ctrl+Y didn't redo.")
 
 
+@pytest.mark.clipboard
 def test_tt05_cut_and_paste(text_app, note):
     """TT-05 (TP Edit Menu > Cut, Paste): Cut takes the line; Paste puts it
     back."""
@@ -60,6 +61,7 @@ def test_tt05_cut_and_paste(text_app, note):
     text_app.editor.expect_last_line(note[1], "Paste didn't put the line back.")
 
 
+@pytest.mark.clipboard
 def test_tt06_copy_and_paste(text_app, note):
     """TT-06 (TP Edit Menu > Copy): Copy leaves the line; Paste adds a
     second one."""
@@ -69,6 +71,7 @@ def test_tt06_copy_and_paste(text_app, note):
     assert text_app.editor.text().count(note[1]) == 2, "Copy + Paste didn't add the line again"
 
 
+@pytest.mark.clipboard
 def test_tt07_cut_copy_paste_keys(text_app, note):
     """TT-07 (TP Edit Menu > key board shortcuts): Ctrl+X, Ctrl+C, Ctrl+V."""
     def press(keys):

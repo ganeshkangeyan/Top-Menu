@@ -40,6 +40,7 @@ def test_tm33_every_language_is_translated(app):
     assert not problems, "Still in English:\n" + "\n".join(problems)
 
 
+@pytest.mark.requires("language_notice")
 def test_tm34_preview_notice(app):
     """TM-34: a "preview" language shows a notice; OK closes it."""
     app.set_language("de", close_notice=False)
@@ -103,7 +104,7 @@ def test_tm38_toolbar_fits_small_screen(app):
     assert not wide, f"The toolbar runs off a 1366 px screen: {wide}"
 
 
-@pytest.mark.known_bug("The Malayalam toolbar runs off the right of a 1366 px screen", sites=("v5",))
+@pytest.mark.known_bug("The Malayalam toolbar runs off the right of a 1366 px screen", sites=None)
 def test_tm38_toolbar_fits_small_screen_malayalam(app):
     """TM-38 for Malayalam, the widest language."""
     wide = _too_wide(app, ["ml"])

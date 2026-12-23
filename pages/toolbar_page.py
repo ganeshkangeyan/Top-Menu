@@ -48,10 +48,12 @@ class Toolbar(BasePage):
     CLASSES = {
         "Tutorials": ".tool_tutorial", "Slot": ".slots", "Controller": ".controller_button",
         "Brain": ".brain_button", "Robot": ".brain_button", "Download": ".tool_download", "Build": ".tool_build",
-        "Share": ".tool_share", "Feedback": ".tool_feedback", "Stop": ".tool_pause",
+        "Share": ".tool_share", "Feedback": ".tool_feedback",
     }
 
     def button(self, name: str):
+        if name == "Stop":       # Step (GO, 123) has the same class; Stop is always last
+            return self.page.locator("button.toolbar_btn.tool_pause").last
         if name in self.CLASSES:
             return self.page.locator(f"button.toolbar_btn{self.CLASSES[name]}")
         if name in ("Undo", "Redo"):     # same class; Undo is always first
@@ -426,6 +428,9 @@ class VEXcode(BasePage):
     def open(self, url: str = "/"):
         save_mock.install(self.page)
         self.page.goto(url, timeout=60000)
+        return self._wait_until_ready()
+
+    def _wait_until_ready(self):
         self.wait_until_loaded()
         # A fresh browser always gets the What's New popup, sometimes many
         # seconds late. VEXcode writes "<product>version" to local storage
@@ -455,7 +460,7 @@ class VEXcode(BasePage):
         if check.is_visible():
             pytest.skip("Cloudflare asked for its security check on the second visit. A test must not get "
                         "around that -- check this case by hand")
-        self.open(url)
+        self._wait_until_ready()
         old.close()
 
     def expect_nothing_open(self):
@@ -516,6 +521,9 @@ class VEXcode(BasePage):
 
     def start_blocks_project(self):
         self._file_menu("New Blocks Project")
+        if self.site.project_type_choice:
+            self.page.locator(".prompt_window").get_by_role(
+                "button", name=self.site.project_type_choice, exact=True).click()
         expect(self.toolbar.button("Undo")).to_be_visible(timeout=15000)
         self.page.wait_for_function("() => Blockly.getMainWorkspace().getAllBlocks(false).length > 0", timeout=15000)
 

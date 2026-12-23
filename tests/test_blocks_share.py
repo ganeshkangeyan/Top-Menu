@@ -82,9 +82,12 @@ def test_tm43_share_with_empty_fields(app, tmp_path):
 
 
 @pytest.mark.localization
+@pytest.mark.known_bug("Arabic / Japanese text comes out as wrong letters in the Share PDF", sites=None)
 @pytest.mark.parametrize("code, name", [("ar", "طالب"), ("ja", "学生")])
 def test_tm44_pdf_in_other_alphabets(app, tmp_path, code, name):
-    """TM-44: Arabic / Japanese text typed into Share is readable in the PDF."""
+    """TM-44: Arabic / Japanese text typed into Share is readable in the PDF.
+    (V5 4.68: it isn't, and neither are the PDF's own labels. The PDF only
+    has fonts for Western letters.)"""
     app.set_language(code)
     app.toolbar.click("Share")
     app.share.fill(name, name, name)

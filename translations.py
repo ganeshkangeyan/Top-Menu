@@ -6,7 +6,25 @@ a label that loses its translation is noticed. Being listed doesn't mean the
 translation is right: words marked "ask" look like missing translations and
 need a translator's (VEX's) answer.
 """
-SAME_AS_ENGLISH = {}
+SAME_AS_ENGLISH = {
+    "cs": ("Robot", "Slot", "Start"),
+    "de": ("Slot", "Start"),
+    "es": ("Robot",),
+    "es-419": ("Robot",),
+    "fi": ("Stop",),
+    "fr": ("Robot",),
+    "ga": ("Stop",),
+    "hu-HU": ("Robot", "Stop",),
+    "id": ("Robot",),
+    "it": ("Robot", "Feedback",),
+    "lt": ("Stop",),
+    "nl": ("Robot", "Download", "Stop", "Feedback"),
+    "pl": ("Robot", "Start",),
+    "pt": ("Feedback",),
+    "ru": ("Brain",),              # ask: not even in Russian letters
+    "sv": ("Robot", "Start", "Feedback"),
+    "tr": ("Robot",),
+}
 
 
 def untranslated(code: str, english: tuple, shown: list) -> list:

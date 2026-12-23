@@ -67,6 +67,7 @@ def run_site(key: str, url: str, override: bool, browser: str, markers: str, rep
         f"--html={reports / (key + '.html')}", "--self-contained-html",
         f"--junitxml={reports / (key + '.xml')}",
         "-o", f"junit_suite_name={key}",
+        f"--output={reports / 'traces' / key}",
     ]
     if override:
         cmd.append(f"--site={key}")
