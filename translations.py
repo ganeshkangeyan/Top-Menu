@@ -1,7 +1,7 @@
 """
 Toolbar words that are the same as in English in some languages.
 
-TM-33 / TT-30 fail when a word that isn't listed here is still in English, so
+TB-33 / TT-30 fail when a word that isn't listed here is still in English, so
 a label that loses its translation is noticed. Being listed doesn't mean the
 translation is right: words marked "ask" look like missing translations and
 need a translator's (VEX's) answer.

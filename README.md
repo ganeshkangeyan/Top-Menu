@@ -25,15 +25,15 @@ The tests run in a **visible** browser: Cloudflare in front of the VEXcode sites
 ```
 
 ```powershell
-.venv\Scripts\python -m pytest -m blocks             # only Blocks projects
+.venv\Scripts\python -m pytest --project=blocks      # only Blocks projects
 ```
 
 ```powershell
-.venv\Scripts\python -m pytest -m text               # only Python / C++ projects
+.venv\Scripts\python -m pytest --project=python      # blocks, python, cpp or a comma list
 ```
 
 ```powershell
-.venv\Scripts\python -m pytest -k "text and cpp"     # only C++
+.venv\Scripts\python -m pytest --cases=TB-05,TT-15   # only these cases; --skip-cases leaves cases out
 ```
 
 ```powershell
@@ -44,13 +44,15 @@ The tests run in a **visible** browser: Cloudflare in front of the VEXcode sites
 .venv\Scripts\python tools\run_ci.py --sites=v5,iq   # full speed, one report per product in reports\
 ```
 
+`run_ci.py` and the Jenkins build page have the same choices: `--project`, `--cases` and `--skip-cases` (Jenkins: `PROJECT`, `CASES`, `SKIP_CASES`).
+
 For another product use `--base-url=https://codeiq.vex.com/`. For a test build whose address doesn't show the product, add `--site=v5|123|go|exp|iq`.
 
 ## Sending real feedback
 
 VEXcode's Feedback form has no test mode: SEND goes to VEX's team. So **no run sends anything** unless you switch it on:
 
-- The tests that click SEND (TM-30, TM-42, TT-28) are skipped.
+- The tests that click SEND (TB-30, TB-42, TT-28) are skipped.
 - The test browser can't reach the feedback server at all, and `test_feedback_lock.py` checks that.
 - `tools/run_ci.py` and Jenkins can never send.
 
@@ -61,7 +63,7 @@ $env:VEX_SEND_FEEDBACK = "1"
 ```
 
 ```powershell
-.venv\Scripts\python -m pytest -k tm30
+.venv\Scripts\python -m pytest -k tb30
 ```
 
 ```powershell

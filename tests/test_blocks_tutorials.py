@@ -1,4 +1,4 @@
-"""Tutorials in a Blocks project. TM-09..TM-14."""
+"""Tutorials in a Blocks project. TB-09..TB-14."""
 import pytest
 from playwright.sync_api import expect
 
@@ -14,8 +14,8 @@ def first_tutorial(app):
     return app.tutorials
 
 
-def test_tm09_tutorials_list_opens(app):
-    """TM-09: Tutorials shows cards, each with a name."""
+def test_tb09_tutorials_list_opens(app):
+    """TB-09: Tutorials shows cards, each with a name."""
     app.toolbar.click("Tutorials")
     expect(app.tutorials.cards.first).to_be_visible()
     names = [n.strip() for n in app.tutorials.cards.all_inner_texts()]
@@ -23,8 +23,8 @@ def test_tm09_tutorials_list_opens(app):
     assert len(set(names)) == len(names), f"A tutorial is listed twice: {names}"
 
 
-def test_tm10_back_returns_to_project(app):
-    """TM-10: Back -> the workspace again, with the same blocks."""
+def test_tb10_back_returns_to_project(app):
+    """TB-10: Back -> the workspace again, with the same blocks."""
     app.drag_block_in()
     before = app.blocks()
     app.toolbar.click("Tutorials")
@@ -33,14 +33,14 @@ def test_tm10_back_returns_to_project(app):
     assert app.blocks() == before
 
 
-def test_tm11_tutorial_opens_in_a_window(first_tutorial):
-    """TM-11: click a tutorial -> a window with its video over the workspace."""
+def test_tb11_tutorial_opens_in_a_window(first_tutorial):
+    """TB-11: click a tutorial -> a window with its video over the workspace."""
     expect(first_tutorial.video).to_be_visible()
     expect(first_tutorial.cards.first).to_be_hidden()
 
 
-def test_tm12_video_plays(first_tutorial):
-    """TM-12: click the video -> it plays."""
+def test_tb12_video_plays(first_tutorial):
+    """TB-12: click the video -> it plays."""
     if first_tutorial.video_refused():
         pytest.skip("The site refuses the video to an automated browser (Cloudflare 403) -- check by hand that it plays")
     assert first_tutorial.playing_time() == 0
@@ -48,8 +48,8 @@ def test_tm12_video_plays(first_tutorial):
     wait_until(lambda: first_tutorial.playing_time() > 1, 20, message="The tutorial video didn't play")
 
 
-def test_tm13_shrink_and_expand(first_tutorial):
-    """TM-13: Shrink makes the window smaller; Expand puts it back."""
+def test_tb13_shrink_and_expand(first_tutorial):
+    """TB-13: Shrink makes the window smaller; Expand puts it back."""
     height = lambda: first_tutorial.window.bounding_box()["height"]
     full = height()
     first_tutorial.size_button.click()
@@ -58,7 +58,7 @@ def test_tm13_shrink_and_expand(first_tutorial):
     wait_until(lambda: abs(height() - full) < 5, 5, message="Expand didn't restore the window")
 
 
-def test_tm14_close_tutorial(app, first_tutorial):
-    """TM-14: Close -> the window is gone, and the workspace can be used."""
+def test_tb14_close_tutorial(app, first_tutorial):
+    """TB-14: Close -> the window is gone, and the workspace can be used."""
     first_tutorial.close_window()
     app.drag_block_in()

@@ -16,6 +16,7 @@ tests run; everything else is skipped.
 """
 import base64
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,7 @@ from sites import SiteConfig, site_for_url
 # The live server is prodfeedback.vexcode.cloud. A browser switch, so nothing on
 # any page can reach it.
 BLOCK_FEEDBACK_SERVER = "--host-resolver-rules=MAP *feedback*.vexcode.cloud ~NOTFOUND"
+KINDS = ("blocks", "python", "cpp")
 SETTINGS_FILE = Path(__file__).parent / "local_settings.env"   # not in Git
 
 
@@ -75,6 +77,46 @@ def pytest_addoption(parser):
         help="Which VEXcode product the site under test is: v5, 123, go, exp or iq. "
              "Falls back to VEX_SITE. Only needed for a test build whose URL doesn't show it.",
     )
+    parser.addoption(
+        "--project", action="store", default=None,
+        help="Project types to test: blocks, python, cpp or a comma list. Falls back to VEX_PROJECT.",
+    )
+    parser.addoption(
+        "--cases", action="store", default=None,
+        help="Run only these case IDs, e.g. TB-05,TT-15 (see TEST_CASES.md). Falls back to VEX_CASES.",
+    )
+    parser.addoption(
+        "--skip-cases", action="store", default=None,
+        help="Leave these case IDs out. Falls back to VEX_SKIP_CASES.",
+    )
+
+
+def _list_option(config, name: str) -> list:
+    raw = config.getoption(f"--{name}") or os.environ.get("VEX_" + name.upper().replace("-", "_")) or ""
+    return [x.strip() for x in raw.split(",") if x.strip()]
+
+
+def _case_ids(item) -> set:
+    """The case IDs in the test's name: test_tb22_tb23_download -> TB-22, TB-23."""
+    ids = re.match(r"test_((?:[a-z]{2}\d+[a-z]?_)*)", item.function.__name__).group(1)
+    return {f"{i[:2]}-{i[2:]}".upper() for i in ids.split("_") if i}
+
+
+def pytest_collection_modifyitems(config, items):
+    kinds = [k.lower() for k in _list_option(config, "project") if k.lower() != "all"]
+    only = {c.upper() for c in _list_option(config, "cases")}
+    skip = {c.upper() for c in _list_option(config, "skip-cases")}
+    if set(kinds) - set(KINDS):
+        raise pytest.UsageError(f"--project: use {', '.join(KINDS)} -- not {', '.join(set(kinds) - set(KINDS))}")
+    ids = {item: _case_ids(item) for item in items}
+    unknown = (only | skip) - set().union(*ids.values()) if items else set()
+    if unknown:
+        raise pytest.UsageError(f"No test has the case ID {', '.join(sorted(unknown))} (see TEST_CASES.md)")
+    keep = [i for i in items
+            if (not kinds or any(i.get_closest_marker(k) for k in kinds))
+            and (not only or ids[i] & only) and not ids[i] & skip]
+    config.hook.pytest_deselected(items=[i for i in items if i not in set(keep)])
+    items[:] = keep
 
 
 @pytest.fixture
@@ -121,8 +163,8 @@ def app(page, site, feedback_lock) -> VEXcode:
     return VEXcode(page, site).open()
 
 
-@pytest.fixture(params=[pytest.param("python", marks=pytest.mark.requires("python")),
-                        pytest.param("cpp", marks=pytest.mark.requires("cpp"))])
+@pytest.fixture(params=[pytest.param("python", marks=[pytest.mark.python, pytest.mark.requires("python")]),
+                        pytest.param("cpp", marks=[pytest.mark.cpp, pytest.mark.requires("cpp")])])
 def text_language(request) -> str:
     return request.param
 

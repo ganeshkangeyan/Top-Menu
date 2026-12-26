@@ -34,7 +34,7 @@ def test_tt02_edit_menu_items(text_app):
 
 def test_tt03_edit_undo_redo(text_app, note):
     """TT-03: Edit > Undo takes the typed line away; Edit > Redo brings it
-    back. (Blocks: TM-02, TM-03)"""
+    back. (Blocks: TB-02, TB-03)"""
     text_app.edit_menu.choose("Undo")
     assert note[1] not in text_app.editor.text(), "Undo didn't remove the typed line"
     text_app.edit_menu.choose("Redo")

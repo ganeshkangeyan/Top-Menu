@@ -1,4 +1,4 @@
-"""VEXcode's languages, Blocks project. TM-32..TM-39."""
+"""VEXcode's languages, Blocks project. TB-32..TB-39."""
 import pytest
 from playwright.sync_api import expect
 
@@ -8,15 +8,15 @@ from translations import untranslated
 pytestmark = [pytest.mark.blocks, pytest.mark.localization]
 
 
-def test_tm32_language_list(app):
-    """TM-32: 29 languages; English is selected."""
+def test_tb32_language_list(app):
+    """TB-32: 29 languages; English is selected."""
     assert app.language_codes() == list(LANGUAGES)
     assert app.language() == "en"
 
 
 @pytest.mark.timeout(1200)
-def test_tm33_every_language_is_translated(app):
-    """TM-33: in each language the toolbar, Share and Feedback are not in
+def test_tb33_every_language_is_translated(app):
+    """TB-33: in each language the toolbar, Share and Feedback are not in
     English. Words already known to be the same are in translations.py."""
     problems = []
     app.toolbar.click("Share")
@@ -41,16 +41,16 @@ def test_tm33_every_language_is_translated(app):
 
 
 @pytest.mark.requires("language_notice")
-def test_tm34_preview_notice(app):
-    """TM-34: a "preview" language shows a notice; OK closes it."""
+def test_tb34_preview_notice(app):
+    """TB-34: a "preview" language shows a notice; OK closes it."""
     app.set_language("de", close_notice=False)
     expect(app.notice).to_be_visible(timeout=5000)
     app.close_notice()
     app.expect_nothing_open()
 
 
-def test_tm35_language_keeps_project(app):
-    """TM-35: changing language doesn't change blocks, slot or name."""
+def test_tb35_language_keeps_project(app):
+    """TB-35: changing language doesn't change blocks, slot or name."""
     app.drag_block_in()
     if app.site.has("slot"):
         app.toolbar.click("Slot")
@@ -64,8 +64,8 @@ def test_tm35_language_keeps_project(app):
 
 
 @pytest.mark.known_bug("After Arabic and back to English, the blocks are hidden behind the toolbox", sites=None)
-def test_tm36_blocks_visible_after_arabic(app):
-    """TM-36: Arabic turns the workspace right-to-left; back in English the
+def test_tb36_blocks_visible_after_arabic(app):
+    """TB-36: Arabic turns the workspace right-to-left; back in English the
     blocks can still be seen."""
     if app.hidden_blocks():
         pytest.skip("Test setup: a block is hidden before starting")
@@ -78,8 +78,8 @@ def test_tm36_blocks_visible_after_arabic(app):
 
 
 @pytest.mark.known_bug("VEXcode opens in English again (to confirm with VEX: is this intended?)", sites=None)
-def test_tm37_language_is_kept(app):
-    """TM-37: choose German, open VEXcode again -> still German."""
+def test_tb37_language_is_kept(app):
+    """TB-37: choose German, open VEXcode again -> still German."""
     app.set_language("de")
     app.page.wait_for_timeout(1500)
     app.reopen()
@@ -98,21 +98,21 @@ def _too_wide(app, codes):
 
 
 @pytest.mark.timeout(900)
-def test_tm38_toolbar_fits_small_screen(app):
-    """TM-38: on a 1366-wide screen every button fits (all but Malayalam)."""
+def test_tb38_toolbar_fits_small_screen(app):
+    """TB-38: on a 1366-wide screen every button fits (all but Malayalam)."""
     wide = _too_wide(app, [c for c in LANGUAGES if c != "ml"])
     assert not wide, f"The toolbar runs off a 1366 px screen: {wide}"
 
 
 @pytest.mark.known_bug("The Malayalam toolbar runs off the right of a 1366 px screen", sites=None)
-def test_tm38_toolbar_fits_small_screen_malayalam(app):
-    """TM-38 for Malayalam, the widest language."""
+def test_tb38_toolbar_fits_small_screen_malayalam(app):
+    """TB-38 for Malayalam, the widest language."""
     wide = _too_wide(app, ["ml"])
     assert not wide, f"The toolbar runs off a 1366 px screen: {wide}"
 
 
-def test_tm39_buttons_work_in_german(app):
-    """TM-39: Undo, Redo, Slot and Tutorials work in another language."""
+def test_tb39_buttons_work_in_german(app):
+    """TB-39: Undo, Redo, Slot and Tutorials work in another language."""
     app.set_language("de")
     before = app.block_ids()
     app.drag_block_in()
