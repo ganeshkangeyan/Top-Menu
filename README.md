@@ -48,6 +48,13 @@ The tests run in a **visible** browser: Cloudflare in front of the VEXcode sites
 
 For another product use `--base-url=https://codeiq.vex.com/`. For a test build whose address doesn't show the product, add `--site=v5|123|go|exp|iq`.
 
+**A test site that asks for a username and password** (such as `https://test-codeexp.vex.com/`): create `vexcode_test_sites.env` in your user folder (`C:\Users\<you>\`) with the two lines below. Runs from a terminal and from Jenkins on the same account use it. Never put it in Git.
+
+```
+VEX_SITE_USER=
+VEX_SITE_PASSWORD=
+```
+
 ## Sending real feedback
 
 VEXcode's Feedback form has no test mode: SEND goes to VEX's team. So **no run sends anything** unless you switch it on:

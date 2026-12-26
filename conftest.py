@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 from pages.toolbar_page import VEXcode
+from sign_in import context_args
 from sites import SiteConfig, site_for_url
 
 # The live server is prodfeedback.vexcode.cloud. A browser switch, so nothing on
@@ -67,6 +68,11 @@ def browser_context_args(browser_context_args):
     # Clipboard: Edit > Paste reads it; without permission the browser asks.
     return {**browser_context_args, "viewport": {"width": 1600, "height": 900},
             "permissions": ["clipboard-read", "clipboard-write"]}
+
+
+@pytest.fixture
+def context(new_context, base_url):
+    return new_context(**context_args(base_url))     # signs in to protected test sites
 
 
 # --- Options -----------------------------------------------------------------

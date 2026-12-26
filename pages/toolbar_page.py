@@ -26,6 +26,7 @@ from playwright.sync_api import Page, expect
 
 from pages import save_mock
 from pages.base_page import BasePage
+from sign_in import open_page
 from sites import EDIT_ITEMS, SiteConfig
 
 
@@ -427,7 +428,7 @@ class VEXcode(BasePage):
     # --- Loading ---------------------------------------------------------
     def open(self, url: str = "/"):
         save_mock.install(self.page)
-        self.page.goto(url, timeout=60000)
+        open_page(self.page, url)
         return self._wait_until_ready()
 
     def _wait_until_ready(self):
