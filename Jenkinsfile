@@ -42,6 +42,10 @@ pipeline {
                description: 'Firefox is not offered: VEXcode itself refuses to run in Firefox.')
         string(name: 'MARKERS', defaultValue: '',
                description: "Optional pytest -m expression to run a subset, e.g. 'blocks and share'. Markers: blocks, text, undo_redo, edit_menu, slot, project_name, build, not_connected, tutorials, share, feedback, localization, product_buttons. Empty = everything.")
+        choice(name: 'PROJECT', choices: ['all', 'blocks', 'python', 'cpp', 'python,cpp'],
+               description: 'Project type to test.')
+        string(name: 'CASES', defaultValue: '', description: 'Optional: only these test case IDs, e.g. TB-05,TT-15. See TEST_CASES.md.')
+        string(name: 'SKIP_CASES', defaultValue: '', description: 'Optional: leave these test case IDs out.')
     }
 
     options {

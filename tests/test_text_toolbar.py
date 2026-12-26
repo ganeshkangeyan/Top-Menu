@@ -212,7 +212,7 @@ def test_tt27_privacy_policy(text_app):
 @pytest.mark.sends_feedback
 def test_tt28_send_real_feedback(text_app, text_language, feedback_email):
     """TT-28: SENDS ONE REAL MESSAGE TO VEX from a text project (like
-    TM-30)."""
+    TB-30)."""
     text_app.toolbar.click("Feedback")
     form = text_app.feedback
     form.select_face(0)
